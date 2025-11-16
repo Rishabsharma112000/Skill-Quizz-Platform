@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
-import axios from 'axios'; // Import axios
+import axios from 'axios'; 
 import { AuthContext } from '../context/AuthContext';
-import API_ROUTES from '../config/api'; // Import API_ROUTES
+import API_ROUTES from '../config/api'; 
 
 const QuizTaker = ({ skillId, onQuizComplete }) => {
   const { token } = useContext(AuthContext);
@@ -24,7 +24,7 @@ const QuizTaker = ({ skillId, onQuizComplete }) => {
           },
         });
 
-        setQuestions(response.data); // Backend returns a direct array of questions
+        setQuestions(response.data); 
       } catch (err) {
         setError(err.response?.data?.message || err.message || 'Failed to fetch questions');
       } finally {
@@ -68,10 +68,11 @@ const QuizTaker = ({ skillId, onQuizComplete }) => {
         },
       });
 
-      setScore(response.data.score); // Assuming backend returns the score
+      setScore(response.data.score);
       setQuizSubmitted(true);
       if (onQuizComplete) {
         onQuizComplete(response.data.score);
+        alert("Submit Quiz Successfully")
       }
     } catch (err) {
       setError(err.response?.data?.message || err.message || 'Failed to submit quiz');
@@ -106,11 +107,11 @@ const QuizTaker = ({ skillId, onQuizComplete }) => {
   const isAnswerSelected = selectedAnswers[currentQuestion.id] !== undefined;
 
   return (
-    <div className="container">
+    <div className="">
       <h3>Quiz for Skill: {skillId}</h3>
       <div className="quiz-question-card">
         <h4>Question {currentQuestionIndex + 1} of {questions.length}</h4>
-        <p className="question-text">{currentQuestion.questionText}</p>
+        <p className="question-text">{currentQuestion.text}</p>
         <div className="options-list">
           {currentQuestion.options.map((option) => (
             <div key={option.id} className="option-item">

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
-import axios from 'axios'; // Import axios
+import axios from 'axios'; 
 import { AuthContext } from '../context/AuthContext';
-import API_ROUTES from '../config/api'; // Import API_ROUTES
+import API_ROUTES from '../config/api';
 
 const UserReports = () => {
   const { token } = useContext(AuthContext);
@@ -12,15 +12,13 @@ const UserReports = () => {
   useEffect(() => {
     const fetchUserReports = async () => {
       try {
-        // Fetch all users
         const usersResponse = await axios.get(API_ROUTES.USERS.GET_ALL, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         });
-        const users = usersResponse.data.data; // Assuming user data is nested under 'data'
+        const users = usersResponse.data.data;
 
-        // For each user, fetch their individual performance report
         const reportsPromises = users.map(async (user) => {
           try {
             const performanceResponse = await axios.get(API_ROUTES.REPORTS.GET_USER_PERFORMANCE(user.id), {
@@ -28,11 +26,10 @@ const UserReports = () => {
                 Authorization: `Bearer ${token}`,
               },
             });
-            // Combine user data with their performance report
             return { ...user, performance: performanceResponse.data };
           } catch (perfError) {
             console.error(`Failed to fetch performance for user ${user.id}:`, perfError);
-            return { ...user, performance: { skillGaps: {} } }; // Return user with empty performance on error
+            return { ...user, performance: { skillGaps: {} } };
           }
         });
 
@@ -100,34 +97,6 @@ const UserReports = () => {
         <p>No user reports available.</p>
       )}
 
-      {userReports.length > 0 && (
-        <div className="skill-gap-chart">
-          <h4>Skill Gap Visualization (Basic)</h4>
-          <p>Consider using a charting library (e.g., Chart.js, Recharts) for better visualization.</p>
-          {userReports.map(report => (
-            <div key={report.userId} className="user-skill-chart">
-              <h5>{report.username}</h5>
-              {report.skillGaps && Object.keys(report.skillGaps).length > 0 ? (
-                <div className="chart-bars">
-                  {Object.entries(report.skillGaps).map(([skillName, avgScore]) => (
-                    <div key={skillName} className="chart-item">
-                      <span className="chart-label">{skillName}:</span>
-                      <div className="chart-bar-container">
-                        <div 
-                          className="chart-bar"
-                          style={{ width: `${avgScore || 0}%` }}
-                        >
-                          {avgScore ? avgScore.toFixed(2) : 'N/A'}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
 };

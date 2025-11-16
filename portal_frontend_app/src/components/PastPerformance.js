@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
-import axios from 'axios'; // Import axios
+import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
-import API_ROUTES from '../config/api'; // Import API_ROUTES
+import API_ROUTES from '../config/api';
 
 const PastPerformance = () => {
   const { token } = useContext(AuthContext);
@@ -18,7 +18,7 @@ const PastPerformance = () => {
           },
         });
 
-        setAttempts(response.data); // Assuming backend returns an array of quiz attempts
+        setAttempts(response.data); 
       } catch (err) {
         setError(err.response?.data?.message || err.message || 'Failed to fetch past attempts');
       } finally {

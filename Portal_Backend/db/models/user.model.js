@@ -40,14 +40,11 @@ class User {
 
     query += ' ORDER BY created_at DESC';
 
-    // Pagination
     const offset = (page - 1) * limit;
-    // Interpolate numeric LIMIT/OFFSET values directly to avoid prepared-statement issues
     query += ` LIMIT ${Number(offset)}, ${Number(limit)}`;
 
     const [rows] = await pool.execute(query, params);
 
-    // Get total count for pagination
     let countQuery = 'SELECT COUNT(*) as count FROM users WHERE 1=1';
     const countParams = [];
     if (q) {
@@ -78,7 +75,7 @@ class User {
       params.push(hashedPassword);
     }
 
-    if (updates.length === 0) return null; // No updates to perform
+    if (updates.length === 0) return null; 
 
     query += ' ' + updates.join(', ') + ' WHERE id = ?';
     params.push(id);

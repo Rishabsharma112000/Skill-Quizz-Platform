@@ -12,22 +12,20 @@ function App() {
 
   return (
     <div className="App">
-      <nav>
+    {!user ? "" : <nav>
         <ul>
           {!user ? (
-            <li>
-              <Link to="/">Login/Register</Link>
-            </li>
+            ""
           ) : (
             <>
               {role === 'user' && (
                 <li>
-                  <Link to="/dashboard">User Dashboard</Link>
+                  <Link  className='nav-logo' to="/dashboard">User Dashboard</Link>
                 </li>
               )}
               {role === 'admin' && (
                 <li>
-                  <Link to="/admin">Admin Panel</Link>
+                  <Link  className='nav-logo' to="/admin">Admin Panel</Link>
                 </li>
               )}
               <li>
@@ -36,7 +34,7 @@ function App() {
             </>
           )}
         </ul>
-      </nav>
+      </nav>}
 
       <Routes>
         <Route path="/" element={<LoginRegister />} />

@@ -13,7 +13,6 @@ const connectRedis = async () => {
   }
 };
 
-// Connect when the module is imported
 connectRedis();
 
 module.exports = redisClient;

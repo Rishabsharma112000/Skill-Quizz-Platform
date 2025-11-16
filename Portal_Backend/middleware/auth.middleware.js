@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
-const User = require('../db/models/user.model'); // Update path to new MySQL model
+const User = require('../db/models/user.model'); 
 const { JWT_SECRET } = process.env;
-const { CustomError } = require('./error.middleware'); // Import CustomError
+const { CustomError } = require('./error.middleware'); 
 
 module.exports = async (req, res, next) => {
   const auth = req.headers.authorization;
@@ -9,9 +9,9 @@ module.exports = async (req, res, next) => {
   const token = auth.split(' ')[1];
   try {
     const payload = jwt.verify(token, JWT_SECRET);
-    const user = await User.findById(payload.id); // Use findById from MySQL model
+    const user = await User.findById(payload.id); 
     if(!user) return next(new CustomError('Invalid token', 401));
-    delete user.password; // Manually remove password for security
+    delete user.password; 
     req.user = user;
     next();
   } catch(err){

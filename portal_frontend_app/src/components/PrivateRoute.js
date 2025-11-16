@@ -6,7 +6,7 @@ const PrivateRoute = ({ children, requiredRole }) => {
   const { token, role, isLoading } = useContext(AuthContext);
 
   if (isLoading) {
-    return <div>Loading authentication...</div>; // Or a spinner/loading component
+    return <div>Loading authentication...</div>;
   }
 
   if (!token) {

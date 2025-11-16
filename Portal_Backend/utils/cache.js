@@ -1,6 +1,5 @@
 const redis = require('redis');
 
-// Create Redis client (in-memory fallback if Redis is not available)
 let client = null;
 let redisAvailable = false;
 
@@ -32,7 +31,6 @@ async function initRedis() {
   }
 }
 
-// In-memory fallback cache
 const memoryCache = new Map();
 
 async function getCache(key) {
@@ -42,7 +40,6 @@ async function getCache(key) {
       return value ? JSON.parse(value) : null;
     } catch (err) {
       console.warn('Redis get error:', err.message);
-      // Fallback to memory cache
     }
   }
   
@@ -59,7 +56,6 @@ async function setCache(key, value, ttlSeconds = 300) {
     if (redisAvailable && client) {
       await client.setEx(key, ttlSeconds, JSON.stringify(value));
     } else {
-      // In-memory fallback
       memoryCache.set(key, {
         value,
         expiry: Date.now() + (ttlSeconds * 1000)
@@ -90,7 +86,6 @@ async function deletePatternCache(pattern) {
         await client.del(keys);
       }
     } else {
-      // In-memory fallback
       for (const key of memoryCache.keys()) {
         if (key.match(pattern.replace('*', '.*'))) {
           memoryCache.delete(key);

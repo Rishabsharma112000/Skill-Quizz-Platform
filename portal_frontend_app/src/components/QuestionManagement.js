@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
-import axios from 'axios'; // Import axios
+import axios from 'axios'; 
 import { AuthContext } from '../context/AuthContext';
-import API_ROUTES from '../config/api'; // Import API_ROUTES
+import API_ROUTES from '../config/api';
 
 const QuestionManagement = () => {
   const { token } = useContext(AuthContext);
@@ -24,7 +24,6 @@ const QuestionManagement = () => {
     try {
       setLoading(true);
       setError(null);
-      // Fetch questions
       const questionsResponse = await axios.get(API_ROUTES.QUESTIONS.GET_ALL, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -32,7 +31,6 @@ const QuestionManagement = () => {
       });
       setQuestions(questionsResponse.data);
 
-      // Fetch skills
       const skillsResponse = await axios.get(API_ROUTES.SKILLS.GET_ALL, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -69,7 +67,7 @@ const QuestionManagement = () => {
       setOptions(['', '', '', '']);
       setCorrectOptionIndex(0);
       setSelectedSkill('');
-      fetchData(); // Refresh questions
+      fetchData();
     } catch (err) {
       setError(err.response?.data?.message || err.message || 'Failed to add question');
     }
@@ -103,7 +101,7 @@ const QuestionManagement = () => {
       setOptions(['', '', '', '']);
       setCorrectOptionIndex(0);
       setSelectedSkill('');
-      fetchData(); // Refresh questions
+      fetchData();
     } catch (err) {
       setError(err.response?.data?.message || err.message || 'Failed to update question');
     }
@@ -117,7 +115,7 @@ const QuestionManagement = () => {
           Authorization: `Bearer ${token}`,
         },
       });
-      fetchData(); // Refresh questions
+      fetchData();
     } catch (err) {
       setError(err.response?.data?.message || err.message || 'Failed to delete question');
     }
@@ -193,8 +191,8 @@ const QuestionManagement = () => {
           {questions.map((question) => (
             <li key={question.id} className="question-item">
               <div className="question-details">
-                <p><strong>Question:</strong> {question.questionText}</p>
-                <p><strong>Skill:</strong> {skills.find(s => s.id === question.skillId)?.name}</p>
+                <p><strong>Question:</strong> {question.text}</p>
+                <p><strong>Skill:</strong> {question.skill_name}</p>
                 <div className="options-display">
                   {question.options.map((option) => (
                     <span 

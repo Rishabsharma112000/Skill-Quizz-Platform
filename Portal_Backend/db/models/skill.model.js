@@ -30,15 +30,11 @@ class Skill {
 
     query += ' ORDER BY name ASC';
 
-    // Pagination
     const offset = (page - 1) * limit;
-    // Some MySQL servers do not accept parameterized placeholders for LIMIT/OFFSET.
-    // Interpolate numeric values directly (they are derived from validated numeric inputs).
     query += ` LIMIT ${Number(offset)}, ${Number(limit)}`;
 
     const [rows] = await pool.execute(query, params);
 
-    // Get total count for pagination
     let countQuery = 'SELECT COUNT(*) as count FROM skills WHERE 1=1';
     const countParams = [];
     if (q) {
@@ -52,6 +48,45 @@ class Skill {
     return { data: rows, meta: { total, page: Number(page), limit: Number(limit) } };
   }
 
+  static async findAllWithQuestions({ page = 1, limit = 10, q }) {
+    let query = `
+      SELECT s.id, s.name, s.description, s.created_at
+      FROM skills s
+      INNER JOIN questions q ON s.id = q.skill_id
+      WHERE 1=1
+    `;
+    const params = [];
+
+    if (q) {
+      query += ' AND s.name LIKE ?';
+      params.push(`%${q}%`);
+    }
+
+    query += ' GROUP BY s.id ORDER BY s.name ASC';
+
+    const offset = (page - 1) * limit;
+    query += ` LIMIT ${Number(offset)}, ${Number(limit)}`;
+
+    const [rows] = await pool.execute(query, params);
+
+    let countQuery = `
+      SELECT COUNT(DISTINCT s.id) as count
+      FROM skills s
+      INNER JOIN questions q ON s.id = q.skill_id
+      WHERE 1=1
+    `;
+    const countParams = [];
+    if (q) {
+      countQuery += ' AND s.name LIKE ?';
+      countParams.push(`%${q}%`);
+    }
+
+    const [countRows] = await pool.execute(countQuery, countParams);
+    const total = countRows[0] ? countRows[0].count : 0;
+
+    return { data: rows, meta: { total, page: Number(page), limit: Number(limit) } };
+  }
+
   static async update(id, { name, description }) {
     let query = 'UPDATE skills SET';
     const params = [];
@@ -60,7 +95,7 @@ class Skill {
     if (name) { updates.push('name = ?'); params.push(name); }
     if (description) { updates.push('description = ?'); params.push(description); }
 
-    if (updates.length === 0) return null; // No updates to perform
+    if (updates.length === 0) return null;
 
     query += ' ' + updates.join(', ') + ' WHERE id = ?';
     params.push(id);

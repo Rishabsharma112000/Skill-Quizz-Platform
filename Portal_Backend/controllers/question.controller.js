@@ -1,21 +1,20 @@
-const Question = require('../db/models/question.model'); // Update path to new MySQL model
+const questionService = require('../services/question.service');
 const { CustomError } = require('../middleware/error.middleware');
 
 exports.createQuestion = async (req, res, next) => {
   try {
     const { questionText, options, skillId } = req.body;
-    const payload = { text: questionText, options, skill_id: skillId, created_by: req.user.id };
-    const question = await Question.create(payload);
+    const question = await questionService.createQuestion({ questionText, options, skillId, created_by: req.user.id });
     res.status(201).json(question);
   } catch (err) {
-    next(new CustomError('Failed to create question', 500, err.message));
+    next(err);
   }
 };
 
 exports.getQuestions = async (req, res, next) => {
   try {
-    const { page, limit, skillId, difficulty, q } = req.query; // Use skillId and q for search
-    const result = await Question.findAll({ page, limit, skillId, difficulty, q });
+    const { page, limit, skillId, difficulty, q } = req.query;
+    const result = await questionService.getQuestions({ page, limit, skillId, difficulty, q });
     res.json(result);
   } catch (err) {
     next(new CustomError('Failed to retrieve questions', 500, err.message));
@@ -24,11 +23,10 @@ exports.getQuestions = async (req, res, next) => {
 
 exports.getQuestion = async (req, res, next) => {
   try {
-    const question = await Question.findById(req.params.id); // Use findById
-    if (!question) return next(new CustomError('Question not found', 404));
+    const question = await questionService.getQuestion(req.params.id);
     res.json(question);
   } catch (err) {
-    next(new CustomError('Failed to retrieve question', 500, err.message));
+    next(err);
   }
 };
 
@@ -36,10 +34,7 @@ exports.updateQuestion = async (req, res, next) => {
   try {
     const { id } = req.params;
     const { questionText, options, skillId, difficulty } = req.body;
-    const payload = { text: questionText, options, skill_id: skillId, difficulty };
-    const updated = await Question.update(id, payload);
-    if (!updated) return next(new CustomError('Question not found or no changes made', 404));
-    const question = await Question.findById(id);
+    const question = await questionService.updateQuestion(id, { questionText, options, skillId, difficulty });
     res.json(question);
   } catch (err) {
     next(new CustomError('Failed to update question', 500, err.message));
@@ -48,11 +43,9 @@ exports.updateQuestion = async (req, res, next) => {
 
 exports.deleteQuestion = async (req, res, next) => {
   try {
-    const { id } = req.params;
-    const deleted = await Question.delete(id);
-    if (!deleted) return next(new CustomError('Question not found', 404));
-    res.json({ success: true, message: 'Question deleted successfully' });
+    const result = await questionService.deleteQuestion(req.params.id);
+    res.json(result);
   } catch (err) {
-    next(new CustomError('Failed to delete question', 500, err.message));
+    next(err);
   }
 };

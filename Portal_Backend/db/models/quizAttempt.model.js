@@ -41,7 +41,6 @@ class QuizAttempt {
     if (userId) { query += ' AND qa.user_id = ?'; params.push(userId); }
     if (skillId) { query += ' AND qa.skill_id = ?'; params.push(skillId); }
 
-    // Add pagination
     if (limit) {
       query += ' LIMIT ?';
       params.push(Number(limit));
@@ -53,7 +52,6 @@ class QuizAttempt {
 
     const [attempts] = await pool.execute(query, params);
 
-    // For each attempt, fetch its answers
     const attemptsWithAnswers = await Promise.all(attempts.map(async attempt => {
       const [answers] = await pool.execute(
         'SELECT qza.question_id, qza.selected_option_id, qza.is_correct, qza.score, q.text as question_text, o.text as selected_option_text FROM quiz_answers qza LEFT JOIN questions q ON qza.question_id = q.id LEFT JOIN options o ON qza.selected_option_id = o.id WHERE quiz_attempt_id = ?',
@@ -66,12 +64,11 @@ class QuizAttempt {
   }
 
   static async delete(id) {
-    await pool.execute('DELETE FROM quiz_answers WHERE quiz_attempt_id = ?', [id]); // Delete answers first due to FK constraint
+    await pool.execute('DELETE FROM quiz_answers WHERE quiz_attempt_id = ?', [id]); 
     const [result] = await pool.execute('DELETE FROM quiz_attempts WHERE id = ?', [id]);
     return result.affectedRows > 0;
   }
 
-  // Performance reports
   static async getUserPerformance(userId) {
     const cacheKey = `report:userPerformance:${userId}`;
     
@@ -84,14 +81,13 @@ class QuizAttempt {
       'SELECT s.name as skill_name, AVG(qa.percentage) as average_percentage FROM quiz_attempts qa JOIN skills s ON qa.skill_id = s.id WHERE qa.user_id = ? GROUP BY s.name',
       [userId]
     );
-    await redisClient.setEx(cacheKey, 3600, JSON.stringify(rows)); // Cache for 1 hour
-    return rows;
+    await redisClient.setEx(cacheKey, 3600, JSON.stringify(rows)); 
+    return { skillPerformance: rows.map(row => ({ ...row, averageScore: row.average_percentage })) };
   }
 
   static async getSkillGapReport() {
     const cacheKey = 'report:skillGap';
     
-    // Check cache first
     const cachedResult = await redisClient.get(cacheKey);
     if (cachedResult) {
       return JSON.parse(cachedResult);
@@ -102,7 +98,6 @@ class QuizAttempt {
       []
     );
     
-    // Cache for 1 hour (3600 seconds)
     await redisClient.setEx(cacheKey, 3600, JSON.stringify(rows));
     return rows;
   }
@@ -110,7 +105,6 @@ class QuizAttempt {
   static async getTimeBasedReport(timeframe = 'month') {
     const cacheKey = `report:timeBased:${timeframe}`;
     
-    // Check cache first
     const cachedResult = await redisClient.get(cacheKey);
     if (cachedResult) {
       return JSON.parse(cachedResult);
@@ -121,24 +115,22 @@ class QuizAttempt {
     switch (timeframe) {
       case 'week':
         groupBy = "DATE_FORMAT(created_at, '%Y-%v')";
-        dateFormat = '%Y-%v'; // Week number and year
+        dateFormat = '%Y-%v';
         break;
       case 'month':
       default:
         groupBy = "DATE_FORMAT(created_at, '%Y-%m')";
-        dateFormat = '%Y-%m'; // Month number and year
+        dateFormat = '%Y-%m';
         break;
     }
-    // Use DATE_FORMAT in GROUP BY to satisfy sql_mode=only_full_group_by
+
     const query = `SELECT DATE_FORMAT(created_at, '${dateFormat}') as period, AVG(percentage) as average_percentage, COUNT(id) as total_attempts FROM quiz_attempts GROUP BY ${groupBy} ORDER BY period ASC`;
     const [rows] = await pool.execute(query);
     
-    // Cache for 1 hour (3600 seconds)
     await redisClient.setEx(cacheKey, 3600, JSON.stringify(rows));
     return rows;
   }
 
-  // Clear report caches when new attempt is submitted
   static async clearReportCaches() {
     console.log("Clearing all quiz report caches...");
     const keys = await redisClient.keys('report:*');

@@ -1,7 +1,7 @@
 require('dotenv').config();
 const express = require('express');
-const mysql = require('mysql2/promise'); // Using mysql2 for MySQL
-const fs = require('fs/promises'); // Import fs/promises for async file operations
+const mysql = require('mysql2/promise'); 
+const fs = require('fs/promises'); 
 const morgan = require('morgan');
 const cors = require('cors');
 const errorHandler = require('./middleware/error.middleware');
@@ -15,7 +15,6 @@ app.use(morgan('dev'));
 
 app.use('/api', routes);
 
-// error handler (last)
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 4000;
@@ -23,7 +22,7 @@ const MYSQL_HOST = process.env.MYSQL_HOST || 'localhost';
 const MYSQL_USER = process.env.MYSQL_USER || 'root';
 const MYSQL_PASSWORD = process.env.MYSQL_PASSWORD || "1234";
 const MYSQL_DATABASE = process.env.MYSQL_DATABASE || 'skill_portal';
-// const DB_INIT_SCRIPT = './db/init.sql'; // Path to your SQL initialization script
+// const DB_INIT_SCRIPT = './db/init.sql'; // Path to SQL initialization script
 
 async function connectToDatabase() {
   try {
@@ -32,11 +31,11 @@ async function connectToDatabase() {
       user: MYSQL_USER,
       password: MYSQL_PASSWORD,
       database: MYSQL_DATABASE,
-      multipleStatements: true // Allow multiple SQL statements in one query
+      multipleStatements: true 
     });
     console.log('MySQL connected');
 
-    // Read and execute the database initialization script
+    // Here Read and execute the database initialization script
     // const initSql = await fs.readFile(DB_INIT_SCRIPT, 'utf8');
     // await connection.query(initSql);
     // console.log('Database schema initialized or updated.');

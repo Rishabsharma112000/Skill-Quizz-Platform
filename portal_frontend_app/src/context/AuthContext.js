@@ -7,11 +7,10 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);
   const [role, setRole] = useState(null);
-  const [isLoading, setIsLoading] = useState(true); // Add isLoading state
+  const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Check for existing token in localStorage on mount
     const storedToken = localStorage.getItem("jwtToken");
     const storedUser = localStorage.getItem("user");
     const storedRole = localStorage.getItem("role");
@@ -21,7 +20,7 @@ export const AuthProvider = ({ children }) => {
       setUser(JSON.parse(storedUser));
       setRole(storedRole);
     }
-    setIsLoading(false); // Set isLoading to false after attempting to load from localStorage
+    setIsLoading(false);
   }, []);
 
   const login = (jwtToken, userData) => {
@@ -31,7 +30,6 @@ export const AuthProvider = ({ children }) => {
     localStorage.setItem("jwtToken", jwtToken);
     localStorage.setItem("user", JSON.stringify(userData));
     localStorage.setItem("role", userData.role);
-    // Navigate to dashboard or admin panel based on role
     if (userData.role === "admin") {
       navigate("/admin");
     } else {

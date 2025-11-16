@@ -37,16 +37,13 @@ class Question {
     if (skillId) { query += ' AND q.skill_id = ?'; params.push(skillId); }
     if (difficulty) { query += ' AND q.difficulty = ?'; params.push(difficulty); }
 
-    // Add pagination
     const offsetVal = offset ? Number(offset) : 0;
     if (limit) {
-      // Interpolate numeric LIMIT/OFFSET values to avoid prepared-statement issues
       query += ` LIMIT ${offsetVal}, ${Number(limit)}`;
     }
 
     const [questions] = await pool.execute(query, params);
 
-    // For each question, fetch its options
     const questionsWithOptions = await Promise.all(questions.map(async question => {
       const [options] = await pool.execute('SELECT id, text, is_correct FROM options WHERE question_id = ?', [question.id]);
       return { ...question, options };
@@ -71,9 +68,7 @@ class Question {
       await pool.execute(questionQuery, questionParams);
     }
 
-    // Update options
     if (options && options.length > 0) {
-      // Clear existing options and insert new ones
       await pool.execute('DELETE FROM options WHERE question_id = ?', [id]);
       const optionPromises = options.map(option =>
         pool.execute(
@@ -84,11 +79,11 @@ class Question {
       await Promise.all(optionPromises);
     }
 
-    return this.findById(id); // Return the updated question
+    return this.findById(id);
   }
 
   static async delete(id) {
-    await pool.execute('DELETE FROM options WHERE question_id = ?', [id]); // Delete options first due to FK constraint
+    await pool.execute('DELETE FROM options WHERE question_id = ?', [id]);
     const [result] = await pool.execute('DELETE FROM questions WHERE id = ?', [id]);
     return result.affectedRows > 0;
   }

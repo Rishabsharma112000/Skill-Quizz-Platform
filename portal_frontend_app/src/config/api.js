@@ -15,6 +15,7 @@ const API_ROUTES = {
   SKILLS: {
     CREATE: '/api/skills',
     GET_ALL: '/api/skills',
+    GET_WITH_QUESTIONS: '/api/skills-with-questions',
     GET_BY_ID: (id) => `/api/skills/${id}`,
     UPDATE_BY_ID: (id) => `/api/skills/${id}`,
     DELETE_BY_ID: (id) => `/api/skills/${id}`,
